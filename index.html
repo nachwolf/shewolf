@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NUDA · Hoodies & Tees</title>
+  <meta name="description" content="Single-file shop to sell hoodies and t‑shirts. Multi‑language (EN/ES/FR/DE), cart and simulated checkout." />
+  <meta name="theme-color" content="#111827" />
+  <style>
+    :root{--bg:#0b0f14;--card:#121826;--muted:#8fa3b5;--text:#e5ecf3;--acc:#6ee7b7;--acc2:#60a5fa;--danger:#ef4444;--ok:#22c55e;--shadow:0 10px 30px rgba(0,0,0,.3)}
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial}
+    body{background:linear-gradient(180deg,#0b0f14,#0e1624 40%,#0b0f14);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+    .container{width:min(1200px,96%);margin-inline:auto}
+    header{position:sticky;top:0;z-index:50;background:rgba(11,15,20,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2a3a}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:10px}
+    .brand{display:flex;gap:.6rem;align-items:center;font-weight:800;letter-spacing:.5px}
+    .brand .logo{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 180deg at 50% 50%,var(--acc),var(--acc2));box-shadow:var(--shadow)}
+    .pill{display:inline-flex;gap:.5rem;align-items:center;padding:.3rem .6rem;border:1px solid #203047;border-radius:999px;color:var(--muted);font-size:.9rem}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;border-radius:12px;padding:.85rem 1rem;background:#1a2434;color:var(--text);cursor:pointer;transition:transform .06s ease,filter .2s ease;box-shadow:var(--shadow)}
+    .btn:hover{filter:brightness(1.15)}
+    .btn:active{transform:translateY(1px)}
+    .btn.acc{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;font-weight:700}
+    .btn.ghost{background:transparent;border:1px solid #203047}
+    .grid{display:grid;gap:18px}
+    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center;padding:32px 0 12px}
+    .hero-card{background:radial-gradient(1200px 600px at 0% 0%,rgba(96,165,250,.1),transparent 50%),radial-gradient(800px 500px at 100% 100%,rgba(110,231,183,.08),transparent 50%),var(--card);border:1px solid #1e2a3a;border-radius:24px;padding:28px;box-shadow:var(--shadow)}
+    .hero h1{font-size:clamp(1.8rem,3vw + 1rem,3rem);line-height:1.05;margin:0 0 12px}
+    .hero p{color:var(--muted);margin:0 0 16px}
+    .hero .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .prod-card{background:var(--card);border:1px solid #1e2a3a;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+    .prod-media{position:relative;background:linear-gradient(180deg,#0d1524,#0a0f18);height:240px;display:grid;place-items:center}
+    .prod-media svg{width:75%;max-width:320px}
+    .tag{position:absolute;left:12px;top:12px;background:#172033;border:1px solid #24344a;color:var(--muted);padding:.25rem .5rem;border-radius:999px;font-size:.8rem}
+    .prod-body{padding:16px;display:flex;flex-direction:column;gap:10px;height:100%}
+    .price{font-weight:800}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .chip{padding:.35rem .65rem;border-radius:999px;background:#121b2c;border:1px solid #1f2c42;color:#cfe3f5;font-size:.85rem;cursor:pointer}
+    .chip[data-selected="true"]{outline:2px solid var(--acc);outline-offset:2px}
+    .catalog{padding:18px 0 50px}
+    .catalog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0;flex-wrap:wrap}
+    .search{flex:1;display:flex;background:#111a2a;border:1px solid #203047;border-radius:12px;overflow:hidden;min-width:260px}
+    .search input{flex:1;padding:12px 14px;background:transparent;border:0;color:var(--text)}
+    .search button{padding:12px 14px}
+    .products{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    .sidebar-cart{position:fixed;right:16px;bottom:16px;z-index:60}
+    .cart{background:var(--card);border:1px solid #1e2a3a;border-radius:18px;min-width:320px;max-width:92vw;padding:14px;box-shadow:var(--shadow)}
+    .cart h3{margin:0 0 10px}
+    .cart-items{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow:auto}
+    .cart-empty{color:var(--muted);text-align:center;padding:14px;border:1px dashed #22324a;border-radius:12px}
+    .line{display:flex;justify-content:space-between;gap:10px}
+    .qty{display:inline-flex;align-items:center;border:1px solid #25344a;border-radius:12px}
+    .qty button{background:transparent;border:0;padding:.35rem .6rem;color:var(--text);cursor:pointer}
+    .qty input{width:40px;text-align:center;background:transparent;border:0;color:var(--text)}
+    .total{font-size:1.1rem;font-weight:800}
+    .footer{margin:80px 0 40px;color:var(--muted);text-align:center}
+    .notice{font-size:.9rem;color:#9fb3c8}
+    select.lang{background:#0f1726;color:var(--text);border:1px solid #203047;border-radius:10px;padding:.55rem .7rem}
+
+    @media (max-width:920px){.hero{grid-template-columns:1fr}}
+  </style>
+  <script>
+    // --- i18n dictionary ---
+    const I18N = {
+      en:{brand:"NUDA", shipping:"24/48h Shipping · Free returns", all:"All", hoodies:"Hoodies", tees:"T‑shirts", hero_h1:"High‑quality hoodies & tees", hero_p:"Soft fabrics, perfect fit and a clean design. Fast checkout with built‑in cart. Single HTML file.", cta_catalog:"Browse catalog", cta_contact:"Contact", badge1:"Organic cotton", badge2:"Made in EU", badge3:"Secure payment", catalog:"Catalog", search_ph:"Search… (e.g. hoodie, premium)", cart:"Cart", subtotal:"Subtotal", discount:"Discount", total:"Total", coupon_ph:"Coupon (HELLO10 / SHIP0)", apply:"Apply", pay:"Pay", pay_note:"Simulated payment: a JSON file with your order will be downloaded.", empty:"Your cart is empty", featured:"Featured", contact:"Contact", contact_p:"Questions about sizes or wholesale? Email us:", footer:"Single‑file HTML. Made with ❤", colors:"Colors", sizes:"Sizes", view:"View", add:"Add", dialog_add:"Add to cart", close:"Close", toast_added:"added", coupon_ok_p:"Coupon −10% applied", coupon_ok_f:"Coupon €4.90 applied", coupon_bad:"Invalid coupon", type_hoodie:"Hoodie", type_tee:"T‑shirt", lang_label:"Language", contact_phone:"Phone",},
+      es:{brand:"NUDA", shipping:"Envíos 24/48h · Cambios gratis", all:"Todo", hoodies:"Sudaderas", tees:"Camisetas", hero_h1:"Sudaderas y camisetas de alta calidad", hero_p:"Tejidos suaves, ajuste perfecto y diseño limpio. Compra rápida con carrito integrado. Archivo HTML único.", cta_catalog:"Ver catálogo", cta_contact:"Contacto", badge1:"Algodón orgánico", badge2:"Hecho en EU", badge3:"Pago seguro", catalog:"Catálogo", search_ph:"Buscar… (p.ej. sudadera, premium)", cart:"Carrito", subtotal:"Subtotal", discount:"Descuento", total:"Total", coupon_ph:"Cupón (HOLA10 / ENVIO0)", apply:"Aplicar", pay:"Pagar", pay_note:"Pago simulado: genera un fichero JSON con tu pedido.", empty:"Tu carrito está vacío", featured:"Destacado", contact:"Contacto", contact_p:"¿Dudas sobre tallas o pedidos al por mayor? Escríbenos:", footer:"Archivo único HTML. Hecho con ❤", colors:"Colores", sizes:"Tallas", view:"Ver", add:"Añadir", dialog_add:"Añadir al carrito", close:"Cerrar", toast_added:"añadido", coupon_ok_p:"Cupón −10% aplicado", coupon_ok_f:"Cupón de 4,90€ aplicado", coupon_bad:"Cupón inválido", type_hoodie:"Sudadera", type_tee:"Camiseta", lang_label:"Idioma", contact_phone:"Tel.",},
+      fr:{brand:"NUDA", shipping:"Livraison 24/48h · Retours gratuits", all:"Tout", hoodies:"Sweats", tees:"T‑shirts", hero_h1:"Sweats et t‑shirts de haute qualité", hero_p:"Tissus doux, coupe parfaite et design épuré. Achat rapide avec panier intégré. Fichier HTML unique.", cta_catalog:"Voir le catalogue", cta_contact:"Contact", badge1:"Coton bio", badge2:"Fabriqué dans l'UE", badge3:"Paiement sécurisé", catalog:"Catalogue", search_ph:"Rechercher… (ex. sweat, premium)", cart:"Panier", subtotal:"Sous‑total", discount:"Remise", total:"Total", coupon_ph:"Code (BONJOUR10 / LIVRAISON0)", apply:"Appliquer", pay:"Payer", pay_note:"Paiement simulé : un fichier JSON de commande sera téléchargé.", empty:"Votre panier est vide", featured:"À la une", contact:"Contact", contact_p:"Questions tailles ou gros ? Écrivez‑nous :", footer:"Fichier HTML unique. Fait avec ❤", colors:"Couleurs", sizes:"Tailles", view:"Voir", add:"Ajouter", dialog_add:"Ajouter au panier", close:"Fermer", toast_added:"ajouté", coupon_ok_p:"Code −10% appliqué", coupon_ok_f:"Code de 4,90€ appliqué", coupon_bad:"Code invalide", type_hoodie:"Sweat", type_tee:"T‑shirt", lang_label:"Langue", contact_phone:"Tél.",},
+      de:{brand:"NUDA", shipping:"Versand 24/48 Std · Kostenlose Rückgabe", all:"Alle", hoodies:"Hoodies", tees:"T‑Shirts", hero_h1:"Hochwertige Hoodies & T‑Shirts", hero_p:"Weiche Stoffe, perfekte Passform und cleanes Design. Schneller Kauf mit Warenkorb. Einzelne HTML‑Datei.", cta_catalog:"Katalog ansehen", cta_contact:"Kontakt", badge1:"Bio‑Baumwolle", badge2:"Hergestellt in der EU", badge3:"Sichere Zahlung", catalog:"Katalog", search_ph:"Suchen… (z. B. Hoodie, Premium)", cart:"Warenkorb", subtotal:"Zwischensumme", discount:"Rabatt", total:"Gesamt", coupon_ph:"Gutschein (HALLO10 / VERSAND0)", apply:"Anwenden", pay:"Bezahlen", pay_note:"Simulierte Zahlung: Eine JSON‑Datei mit Ihrer Bestellung wird heruntergeladen.", empty:"Dein Warenkorb ist leer", featured:"Highlight", contact:"Kontakt", contact_p:"Fragen zu Größen oder Großbestellungen? Schreib uns:", footer:"Einzelne HTML‑Datei. Gemacht mit ❤", colors:"Farben", sizes:"Größen", view:"Ansehen", add:"Hinzufügen", dialog_add:"In den Warenkorb", close:"Schließen", toast_added:"hinzugefügt", coupon_ok_p:"Gutschein −10% angewendet", coupon_ok_f:"Gutschein 4,90€ angewendet", coupon_bad:"Ungültiger Gutschein", type_hoodie:"Hoodie", type_tee:"T‑Shirt", lang_label:"Sprache", contact_phone:"Tel.",}
+    };
+
+    // --- Catalog (names are neutral; types are translated) ---
+    const CATALOG = [
+      {id:"h01", type:"hoodie", name:{en:"Classic Hoodie", es:"Sudadera Clásica", fr:"Sweat Classique", de:"Klassischer Hoodie"}, price:38.90, colors:["Black","Grey","Blue"], sizes:["S","M","L","XL"], featured:true},
+      {id:"h02", type:"hoodie", name:{en:"Oversize Hoodie", es:"Sudadera Oversize", fr:"Sweat Oversize", de:"Oversize‑Hoodie"}, price:44.90, colors:["Black","Green"], sizes:["S","M","L"], featured:false},
+      {id:"h03", type:"hoodie", name:{en:"Zip Hoodie", es:"Sudadera con Cremallera", fr:"Sweat Zippé", de:"Zip‑Hoodie"}, price:49.90, colors:["Blue","Grey"], sizes:["M","L","XL"], featured:false},
+      {id:"t01", type:"tee", name:{en:"Basic Tee", es:"Camiseta Básica", fr:"T‑shirt Basique", de:"Basic T‑Shirt"}, price:16.90, colors:["White","Black","Blue"], sizes:["S","M","L","XL"], featured:true},
+      {id:"t02", type:"tee", name:{en:"Premium Tee", es:"Camiseta Premium", fr:"T‑shirt Premium", de:"Premium T‑Shirt"}, price:22.90, colors:["White","Black"], sizes:["S","M","L"], featured:false},
+      {id:"t03", type:"tee", name:{en:"Tech Tee", es:"Camiseta Técnica", fr:"T‑shirt Technique", de:"Tech T‑Shirt"}, price:24.90, colors:["Grey","Blue"], sizes:["M","L","XL"], featured:false},
+    ];
+
+    const state = { lang: localStorage.getItem('lang') || guessLang(['en','es','fr','de']), filter:"", type:"all", cart:[], coupon:null };
+    function guessLang(supported){ const l = (navigator.language||'en').slice(0,2); return supported.includes(l)?l:'en'; }
+    const formatEUR = n => n.toLocaleString(languageToLocale(state.lang), {style:"currency", currency:"EUR"});
+    function languageToLocale(l){ return ({en:"en-GB", es:"es-ES", fr:"fr-FR", de:"de-DE"})[l] || "en-GB"; }
+    function t(key){ return I18N[state.lang][key] || key }
+
+    // --- Rendering ---
+    function render(){
+      document.documentElement.lang = state.lang;
+      // header pills and buttons
+      document.querySelector('[data-brand]').textContent = t('brand');
+      document.querySelector('[data-ship]').textContent = t('shipping');
+      document.querySelector('[data-type="all"]').textContent = t('all');
+      document.querySelector('[data-type="hoodie"]').textContent = t('hoodies');
+      document.querySelector('[data-type="tee"]').textContent = t('tees');
+      document.querySelector('#cta1').textContent = t('cta_catalog');
+      document.querySelector('#cta2').textContent = t('cta_contact');
+      document.querySelector('#h1').textContent = t('hero_h1');
+      document.querySelector('#p1').textContent = t('hero_p');
+      document.querySelector('#b1').textContent = t('badge1');
+      document.querySelector('#b2').textContent = t('badge2');
+      document.querySelector('#b3').textContent = t('badge3');
+      document.querySelector('#catalog-title').firstChild.nodeValue = t('catalog') + ' ';
+      document.querySelector('#q').placeholder = t('search_ph');
+      document.querySelector('#cart-title').textContent = t('cart');
+      document.querySelector('#lbl-subtotal').textContent = t('subtotal');
+      document.querySelector('#lbl-discount').textContent = t('discount');
+      document.querySelector('#lbl-total').textContent = t('total');
+      document.querySelector('#coupon').placeholder = t('coupon_ph');
+      document.querySelector('#apply').textContent = t('apply');
+      document.querySelector('#pay').textContent = t('pay');
+      document.querySelector('#pay-note').textContent = t('pay_note');
+      document.querySelector('#contact-title').textContent = t('contact');
+      document.querySelector('#contact-text').firstChild.nodeValue = t('contact_p') + ' ';
+      document.querySelector('#footer-text').textContent = t('footer');
+      document.querySelector('#lang-label').textContent = t('lang_label');
+      document.querySelector('#contact-phone-label').textContent = t('contact_phone');
+      renderProducts();
+      renderCart();
+      // update selects and document title
+      document.querySelector('#lang').value = state.lang;
+      document.title = `NUDA · ${t('hoodies')} & ${t('tees')}`;
+    }
+
+    function renderProducts(){
+      const grid = document.getElementById('grid');
+      const term = state.filter.toLowerCase().trim();
+      grid.innerHTML = '';
+      CATALOG.filter(p => (state.type==='all' || p.type===state.type) && (!term || getName(p).toLowerCase().includes(term))).forEach(p => grid.appendChild(productCard(p)));
+      document.getElementById('count').textContent = grid.children.length;
+    }
+
+    function getName(p){ return p.name[state.lang] || p.name.en }
+    function typeLabel(type){ return type==='hoodie' ? t('type_hoodie') : t('type_tee') }
+
+    function productCard(p){
+      const card = document.createElement('article');
+      card.className = 'prod-card';
+      card.innerHTML = `
+        <div class="prod-media" aria-label="${getName(p)}">
+          ${svgMock(p.type)}
+          ${p.featured ? `<span class="tag">${t('featured')}</span>` : ''}
+        </div>
+        <div class="prod-body">
+          <div class="line"><strong>${getName(p)}</strong><span class="price">${formatEUR(p.price)}</span></div>
+          <div class="muted">${typeLabel(p.type)}</div>
+          <div class="row" aria-label="${t('colors')}">${p.colors.map((c,i)=>`<button class="chip" data-chip data-selected="${i===0}" onclick="toggleChip(this)" aria-pressed="${i===0}">${c}</button>`).join('')}</div>
+          <div class="row" aria-label="${t('sizes')}">${p.sizes.map((s,i)=>`<button class="chip" data-chip data-selected="${i===0}" onclick="toggleChip(this)" aria-pressed="${i===0}">${s}</button>`).join('')}</div>
+          <div class="row" style="margin-top:auto;justify-content:space-between">
+            <button class="btn ghost" onclick='quickView(${JSON.stringify(p)})' aria-label="${t('view')} ${getName(p)}">${t('view')}</button>
+            <button class="btn acc" onclick='addToCart(${JSON.stringify(p)})' aria-label="${t('add')} ${getName(p)}">${t('add')}</button>
+          </div>
+        </div>`;
+      return card;
+    }
+
+    function toggleChip(el){ const group=[...el.parentElement.querySelectorAll('[data-chip]')]; group.forEach(n=>{n.dataset.selected="false";n.setAttribute('aria-pressed','false')}); el.dataset.selected="true"; el.setAttribute('aria-pressed','true'); }
+    function selectedFrom(card){ const color=card.querySelector('[aria-label="'+t('colors')+'"] [data-selected="true"]').textContent; const size=card.querySelector('[aria-label="'+t('sizes')+'"] [data-selected="true"]').textContent; return {color,size}; }
+
+    function addToCart(p){
+      const card = event.target.closest('.prod-card');
+      const {color,size} = selectedFrom(card);
+      const key = `${p.id}-${color}-${size}`;
+      const line = state.cart.find(i=>i.key===key);
+      if(line){ line.qty++; } else { state.cart.push({ key, id:p.id, name:getName(p), type:p.type, color, size, price:p.price, qty:1 }); }
+      renderCart();
+      toast(`${getName(p)} ${t('toast_added')}`);
+    }
+
+    function changeQty(key,delta){ const line = state.cart.find(i=>i.key===key); if(!line) return; line.qty += delta; if(line.qty<=0) state.cart = state.cart.filter(i=>i.key!==key); renderCart(); }
+    function removeLine(key){ state.cart = state.cart.filter(i=>i.key!==key); renderCart(); }
+    function subtotal(){ return state.cart.reduce((s,i)=> s + i.price*i.qty, 0); }
+    function discount(){ if(!state.coupon) return 0; if(state.coupon.type==='percent') return subtotal()*state.coupon.value; if(state.coupon.type==='fixed') return state.coupon.value; return 0; }
+    function total(){ return Math.max(0, subtotal() - discount()); }
+
+    function applyCoupon(){
+      const code = (document.getElementById('coupon').value||'').trim().toUpperCase();
+      if(['HOLA10','HELLO10','BONJOUR10','HALLO10'].includes(code)){ state.coupon={code,type:'percent',value:.10}; toast(t('coupon_ok_p')); }
+      else if(['ENVIO0','SHIP0','LIVRAISON0','VERSAND0'].includes(code)){ state.coupon={code,type:'fixed',value:4.90}; toast(t('coupon_ok_f')); }
+      else { state.coupon=null; toast(t('coupon_bad'), true); }
+      renderCart();
+    }
+
+    function renderCart(){
+      const wrap = document.getElementById('cart-items');
+      wrap.innerHTML = '';
+      if(state.cart.length===0){ wrap.innerHTML = `<div class="cart-empty">${t('empty')}</div>`; }
+      else {
+        state.cart.forEach(i=>{
+          const row = document.createElement('div');
+          row.className = 'line';
+          row.innerHTML = `
+            <div style="display:flex;gap:8px;align-items:center">${miniSVG(i.type)}<div><div><strong>${i.name}</strong></div><div class="muted">${i.color} · ${i.size}</div></div></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span>${formatEUR(i.price*i.qty)}</span>
+              <div class="qty" aria-label="qty">
+                <button onclick="changeQty('${i.key}',-1)" aria-label="−">−</button>
+                <input value="${i.qty}" aria-label="quantity" readonly>
+                <button onclick="changeQty('${i.key}',1)" aria-label="+">+</button>
+              </div>
+              <button class="btn ghost" onclick="removeLine('${i.key}')" aria-label="remove">✕</button>
+            </div>`;
+          wrap.appendChild(row);
+        });
+      }
+      document.getElementById('subtotal').textContent = formatEUR(subtotal());
+      document.getElementById('discount').textContent = `− ${formatEUR(discount())}`;
+      document.getElementById('total').textContent = formatEUR(total());
+      document.getElementById('pay').disabled = total()<=0;
+    }
+
+    function quickView(p){
+      const html = `
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div class="prod-media" style="width:320px;height:280px;border-radius:16px">${svgMock(p.type)}</div>
+          <div style="min-width:260px;flex:1">
+            <h3 style="margin:0 0 8px">${getName(p)}</h3>
+            <div class="muted" style="margin:0 0 8px">${typeLabel(p.type)}</div>
+            <div class="price" style="margin:0 0 12px">${formatEUR(p.price)}</div>
+            <div class="row" aria-label="${t('colors')}">${p.colors.map((c,i)=>`<button class="chip" data-chip data-selected="${i===0}" onclick="toggleChip(this)" aria-pressed="${i===0}">${c}</button>`).join('')}</div>
+            <div class="row" aria-label="${t('sizes')}">${p.sizes.map((s,i)=>`<button class="chip" data-chip data-selected="${i===0}" onclick="toggleChip(this)" aria-pressed="${i===0}">${s}</button>`).join('')}</div>
+            <div class="row" style="margin-top:16px">
+              <button class="btn acc" onclick='addToCart(${JSON.stringify(p)})'>${t('dialog_add')}</button>
+              <button class="btn ghost" onclick='closeDialog()'>${t('close')}</button>
+            </div>
+          </div>
+        </div>`;
+      openDialog(html);
+    }
+
+    function openDialog(html){ const d=document.getElementById('dialog'); d.querySelector('.content').innerHTML=html; d.style.display='grid'; }
+    function closeDialog(){ document.getElementById('dialog').style.display='none'; }
+
+    function toast(msg, error){ const el=document.createElement('div'); el.textContent=msg; el.style.cssText=`position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:${error?'#2a0f12':'#0f2a1c'};border:1px solid ${error?'#7f1d1d':'#14532d'};color:#e5ecf3;padding:.7rem 1rem;border-radius:12px;box-shadow:${getComputedStyle(document.documentElement).getPropertyValue('--shadow')};z-index:80`; document.body.appendChild(el); setTimeout(()=>el.remove(),2000); }
+
+    function svgMock(type){
+      if(type==='hoodie') return `
+        <svg viewBox="0 0 400 300" role="img" aria-label="hoodie" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#6ee7b7"/></linearGradient></defs>
+          <rect x="20" y="30" width="360" height="240" rx="24" fill="#0e1624" stroke="#1f2a3a"/>
+          <path d="M70,90 C90,40 310,40 330,90 v120 a20,20 0 0 1 -20,20 H90 a20,20 0 0 1 -20,-20 z" fill="#152339" stroke="#29405d"/>
+          <rect x="150" y="110" width="100" height="60" rx="12" fill="url(#g1)"/>
+          <rect x="80" y="140" width="30" height="70" rx="8" fill="#1b2a42"/>
+          <rect x="290" y="140" width="30" height="70" rx="8" fill="#1b2a42"/>
+        </svg>`;
+      return `
+        <svg viewBox="0 0 400 300" role="img" aria-label="tee" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#60a5fa"/></linearGradient></defs>
+          <rect x="20" y="30" width="360" height="240" rx="24" fill="#0e1624" stroke="#1f2a3a"/>
+          <path d="M90,110 l40,-30 h140 l40,30 v100 a20,20 0 0 1 -20,20 H110 a20,20 0 0 1 -20,-20 z" fill="#152339" stroke="#29405d"/>
+          <rect x="150" y="125" width="100" height="50" rx="10" fill="url(#g2)"/>
+        </svg>`;
+    }
+
+    function miniSVG(type){ const fill='#203348'; if(type==='hoodie') return `<svg width="36" height="28" viewBox="0 0 36 28" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="28" rx="6" fill="#0e1624" stroke="#1f2a3a"/><path d="M6,7 C8,2 28,2 30,7 v12 a3,3 0 0 1 -3,3 H9 a3,3 0 0 1 -3,-3 z" fill="${fill}"/></svg>`; return `<svg width="36" height="28" viewBox="0 0 36 28" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="28" rx="6" fill="#0e1624" stroke="#1f2a3a"/><path d="M9,10 l4,-3 h10 l4,3 v8 a3,3 0 0 1 -3,3 H12 a3,3 0 0 1 -3,-3 z" fill="${fill}"/></svg>`; }
+
+    function doSearch(e){ e?.preventDefault(); state.filter = document.getElementById('q').value; renderProducts(); }
+    function setType(t){ state.type = t; document.querySelectorAll('[data-type]').forEach(b=>b.dataset.active = (b.dataset.type===t)); renderProducts(); }
+
+    function pay(){
+      const ord = { id:'ORD-'+Math.random().toString(36).slice(2,8).toUpperCase(), date:new Date().toLocaleString(languageToLocale(state.lang)), items:state.cart, coupon:state.coupon, subtotal:subtotal(), discount:discount(), total:total(), lang:state.lang };
+      const blob = new Blob([JSON.stringify(ord,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`${ord.id}.json`; document.body.appendChild(a); a.click(); a.remove(); toast('OK'); state.cart=[]; state.coupon=null; render();
+    }
+
+    function changeLang(l){ state.lang=l; localStorage.setItem('lang', l); // update number formatter
+      render(); }
+
+    window.addEventListener('DOMContentLoaded', ()=>{ render(); document.getElementById('q').addEventListener('input', doSearch); document.getElementById('lang').addEventListener('change', e=>changeLang(e.target.value)); document.getElementById('year').textContent=new Date().getFullYear(); });
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Store","name":"NUDA","description":"Hoodies & T‑shirts","url":"https://example.local/","currenciesAccepted":"EUR","paymentAccepted":"Cash, Card","address":{"@type":"PostalAddress","addressCountry":"ES"}}
+  </script>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><span class="logo"></span> <span data-brand>NUDA</span></div>
+      <div class="pill" aria-label="shipping" data-ship>24/48h Shipping · Free returns</div>
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+        <label for="lang" id="lang-label" class="muted">Language</label>
+        <select id="lang" class="lang" aria-labelledby="lang-label">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+        </select>
+        <div class="row" role="group" aria-label="type filters">
+          <button class="btn ghost" data-type="all" data-active="true" onclick="setType('all')">All</button>
+          <button class="btn ghost" data-type="hoodie" onclick="setType('hoodie')">Hoodies</button>
+          <button class="btn ghost" data-type="tee" onclick="setType('tee')">T‑shirts</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <h1 id="h1">High‑quality hoodies & tees</h1>
+        <p id="p1">Soft fabrics, perfect fit and a clean design. Fast checkout with built‑in cart. Single HTML file.</p>
+        <div class="row">
+          <a href="#catalog" id="cta1" class="btn acc">Browse catalog</a>
+          <a href="#contact" id="cta2" class="btn">Contact</a>
+        </div>
+        <div class="badges">
+          <span class="pill" id="b1">Organic cotton</span>
+          <span class="pill" id="b2">Made in EU</span>
+          <span class="pill" id="b3">Secure payment</span>
+        </div>
+      </div>
+      <div class="hero-card" aria-hidden="true" style="display:grid;place-items:center;min-height:320px">
+        <div style="filter:drop-shadow(0 16px 40px rgba(96,165,250,.25))">
+          <svg width="420" height="260" viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#60a5fa"/></linearGradient></defs>
+            <rect x="10" y="10" width="400" height="240" rx="22" fill="#0f1726" stroke="#22324a"/>
+            <rect x="34" y="38" width="352" height="164" rx="16" fill="#0e1624" stroke="#1f2a3a"/>
+            <rect x="60" y="70" width="110" height="110" rx="16" fill="url(#grad)"/>
+            <rect x="182" y="70" width="110" height="110" rx="16" fill="url(#grad)" opacity=".8"/>
+            <rect x="304" y="70" width="60" height="110" rx="16" fill="url(#grad)" opacity=".6"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="catalog">
+      <div class="catalog-head">
+        <h2 id="catalog-title" style="margin:0">Catalog (<span id="count">0</span>)</h2>
+        <form class="search" onsubmit="doSearch(event)">
+          <input id="q" placeholder="Search…" aria-label="search" />
+          <button type="submit" class="btn">Search</button>
+        </form>
+      </div>
+      <div id="grid" class="grid products" aria-live="polite"></div>
+    </section>
+
+    <section id="contact" class="hero-card" style="margin: 10px 0 60px">
+      <h2 id="contact-title" style="margin:0 0 10px">Contact</h2>
+      <p class="notice"><span id="contact-text">Questions about sizes or wholesale? Email us:</span> <a href="mailto:hello@nuda.shop">hello@nuda.shop</a> · <span id="contact-phone-label">Phone</span> +34 600 000 000</p>
+    </section>
+
+    <p class="footer">© <span id="year"></span> NUDA · <span id="footer-text">Single‑file HTML. Made with ❤</span></p>
+  </main>
+
+  <!-- Floating Cart -->
+  <aside class="sidebar-cart" aria-live="polite">
+    <div class="cart">
+      <h3 id="cart-title">Cart</h3>
+      <div id="cart-items" class="cart-items"></div>
+      <div class="line"><span class="muted" id="lbl-subtotal">Subtotal</span><span id="subtotal">0€</span></div>
+      <div class="line"><span class="muted" id="lbl-discount">Discount</span><span id="discount">0€</span></div>
+      <div class="line total"><span id="lbl-total">Total</span><span id="total">0€</span></div>
+      <div class="row" style="margin-top:12px">
+        <input id="coupon" placeholder="Coupon" style="flex:1;padding:.75rem;border-radius:12px;border:1px solid #203047;background:#0f1726;color:var(--text)">
+        <button id="apply" class="btn" onclick="applyCoupon()">Apply</button>
+      </div>
+      <button id="pay" class="btn acc" style="width:100%;margin-top:10px" onclick="pay()" disabled>Pay</button>
+      <p id="pay-note" class="notice" style="margin-top:8px">Simulated payment: a JSON file with your order will be downloaded.</p>
+    </div>
+  </aside>
+
+  <!-- Dialog -->
+  <div id="dialog" style="position:fixed;inset:0;display:none;place-items:center;background:rgba(5,8,13,.6);backdrop-filter:blur(6px);z-index:70">
+    <div class="hero-card content" role="dialog" aria-modal="true" style="max-width:780px;width:92vw"></div>
+  </div>
+</body>
+</html>
